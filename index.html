@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Disc Analyzer v0.1.0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <div class="brand-title">Disc Analyzer</div>
+        <div class="brand-subtitle">v0.1.0 • Local UI Prototype</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <label class="switch" title="PDGA Envelope Mode">
+        <input id="pdgaMode" type="checkbox" checked />
+        <span class="slider"></span>
+        <span class="switch-label">PDGA</span>
+      </label>
+
+      <button class="btn btn-ghost" type="button" id="resetBtn">Reset</button>
+      <button class="btn btn-primary" type="button" id="analyzeBtn">Analyze</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- LEFT: Inputs -->
+    <aside class="panel panel-left" aria-label="Inputs">
+      <div class="panel-header">
+        <h2>Inputs</h2>
+        <p class="muted">Adjust parameters, then run <span class="kbd">Analyze</span>.</p>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h3>Disc Geometry</h3>
+          <div class="pill">Core</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="diameterMm">Outside Diameter (mm)</label>
+            <div class="control-row">
+              <input id="diameterMm" type="range" min="200" max="240" value="212" />
+              <input class="num" id="diameterMmNum" type="number" min="200" max="240" value="212" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rimWidthMm">Rim Width (mm)</label>
+            <div class="control-row">
+              <input id="rimWidthMm" type="range" min="5" max="26" value="18" />
+              <input class="num" id="rimWidthMmNum" type="number" min="5" max="26" value="18" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rimDepthMm">Rim Depth (mm)</label>
+            <div class="control-row">
+              <input id="rimDepthMm" type="range" min="8" max="18" value="13" />
+              <input class="num" id="rimDepthMmNum" type="number" min="8" max="18" value="13" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="domeHeightMm">Dome Height (mm)</label>
+            <div class="control-row">
+              <input id="domeHeightMm" type="range" min="0" max="18" value="6" />
+              <input class="num" id="domeHeightMmNum" type="number" min="0" max="18" value="6" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edgeRadiusMm">Leading-Edge Radius (mm)</label>
+            <div class="control-row">
+              <input id="edgeRadiusMm" type="range" min="0.2" max="6" step="0.1" value="1.6" />
+              <input class="num" id="edgeRadiusMmNum" type="number" min="0.2" max="6" step="0.1" value="1.6" />
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="checkbox">
+          <input id="advancedGeo" type="checkbox" />
+          <span>Advanced Geometry</span>
+        </label>
+
+        <div id="advancedGeoBlock" class="advanced-block" aria-hidden="true">
+          <div class="grid-2">
+            <div class="field">
+              <label for="plateThkMm">Flight Plate Thickness (mm)</label>
+              <div class="control-row">
+                <input id="plateThkMm" type="range" min="0.8" max="3.5" step="0.1" value="1.8" />
+                <input class="num" id="plateThkMmNum" type="number" min="0.8" max="3.5" step="0.1" value="1.8" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Bead</label>
+              <div class="control-row">
+                <label class="switch small" title="Bead Presence">
+                  <input id="beadEnabled" type="checkbox" />
+                  <span class="slider"></span>
+                  <span class="switch-label">Enabled</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field span-2" id="beadHeightField" aria-hidden="true">
+              <label for="beadHeightMm">Bead Height (mm)</label>
+              <div class="control-row">
+                <input id="beadHeightMm" type="range" min="0.2" max="2.5" step="0.1" value="0.8" disabled />
+                <input class="num" id="beadHeightMmNum" type="number" min="0.2" max="2.5" step="0.1" value="0.8" disabled />
+              </div>
+              <p class="hint">Constrained to a physically reasonable range (v0.1.0 placeholder).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3>Material</h3>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="weightG">Weight (g)</label>
+            <div class="control-row">
+              <input id="weightG" type="range" min="130" max="200" value="175" />
+              <input class="num" id="weightGNum" type="number" min="130" max="200" value="175" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="plasticType">Plastic Type</label>
+            <select id="plasticType">
+              <option value="baseline">Baseline (grippy)</option>
+              <option value="premium" selected>Premium</option>
+              <option value="overmold">Overmold</option>
+              <option value="soft">Soft / Flex</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="note-dot"></span>
+          <div class="note-text">
+            PDGA limits are enforced only when <b>PDGA</b> is enabled.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3>Throw</h3>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="releaseMph">Release Speed (mph)</label>
+            <div class="control-row">
+              <input id="releaseMph" type="range" min="20" max="80" value="50" />
+              <input class="num" id="releaseMphNum" type="number" min="20" max="80" value="50" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spinRpm">Spin Rate (rpm)</label>
+            <div class="control-row">
+              <input id="spinRpm" type="range" min="200" max="2000" step="10" value="800" />
+              <input class="num" id="spinRpmNum" type="number" min="200" max="2000" step="10" value="800" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="releaseHtFt">Release Height (ft)</label>
+            <div class="control-row">
+              <input id="releaseHtFt" type="range" min="1" max="10" step="0.1" value="5.5" />
+              <input class="num" id="releaseHtFtNum" type="number" min="1" max="10" step="0.1" value="5.5" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="hyzerDeg">Hyzer / Anhyzer (deg)</label>
+            <div class="control-row">
+              <input id="hyzerDeg" type="range" min="-45" max="45" step="0.5" value="10" />
+              <input class="num" id="hyzerDegNum" type="number" min="-45" max="45" step="0.5" value="10" />
+            </div>
+            <p class="hint">+ = hyzer, − = anhyzer (interpreted relative to throw group).</p>
+          </div>
+
+          <div class="field span-2">
+            <label for="noseDeg">Nose Angle (deg)</label>
+            <div class="control-row">
+              <input id="noseDeg" type="range" min="-10" max="10" step="0.25" value="1.0" />
+              <input class="num" id="noseDegNum" type="number" min="-10" max="10" step="0.25" value="1.0" />
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label>Throw Group</label>
+            <div class="segmented" role="group" aria-label="Throw group selection">
+              <input type="radio" id="tgA" name="throwGroup" value="A" checked />
+              <label for="tgA">RHBH / LHFH</label>
+
+              <input type="radio" id="tgB" name="throwGroup" value="B" />
+              <label for="tgB">LHBH / RHFH</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3>Wind</h3>
+          <div class="pill">Compass</div>
+        </div>
+
+        <div class="wind-grid">
+          <div class="wind-compass">
+            <div class="compass-face">
+              <div class="compass-ring"></div>
+              <div class="compass-cardinals" aria-hidden="true">
+                <span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span>
+              </div>
+              <div class="compass-arrow" id="compassArrow" aria-hidden="true"></div>
+              <div class="compass-center" aria-hidden="true"></div>
+            </div>
+
+            <div class="wind-readout">
+              <div class="readout-row">
+                <span class="muted">From</span>
+                <span class="value" id="windFromLabel">270°</span>
+              </div>
+              <div class="readout-row">
+                <span class="muted">Speed</span>
+                <span class="value" id="windSpeedLabel">8 mph</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wind-controls">
+            <div class="field">
+              <label for="windFromDeg">Wind From (deg)</label>
+              <div class="control-row">
+                <input id="windFromDeg" type="range" min="0" max="360" value="270" />
+                <input class="num" id="windFromDegNum" type="number" min="0" max="360" value="270" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="windMph">Wind Speed (mph)</label>
+              <div class="control-row">
+                <input id="windMph" type="range" min="0" max="30" step="0.5" value="8" />
+                <input class="num" id="windMphNum" type="number" min="0" max="30" step="0.5" value="8" />
+              </div>
+            </div>
+
+            <div class="note">
+              <span class="note-dot"></span>
+              <div class="note-text">
+                Heading is meteorological “from” (0–360). Arrow indicates wind coming <b>from</b> that direction.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT: Visuals + Outputs -->
+    <section class="panel panel-main" aria-label="Outputs">
+      <div class="panel-header main-header">
+        <div>
+          <h2>Outputs</h2>
+          <p class="muted">Disc visuals, flight numbers, and trajectory placeholders.</p>
+        </div>
+
+        <div class="status">
+          <span class="status-dot ok" id="pdgaStatusDot"></span>
+          <span class="status-text" id="pdgaStatusText">PDGA: Enabled</span>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <!-- Disc visuals + flight numbers -->
+        <section class="card card-tall">
+          <div class="card-header">
+            <h3>Disc Preview</h3>
+            <div class="pill">Geometry</div>
+          </div>
+
+          <div class="disc-visuals">
+            <div class="disc-box">
+              <div class="disc-box-header">
+                <span>Bottom View</span>
+                <span class="muted small" id="discDimsLabel">Ø 212 mm • Rim 18 mm</span>
+              </div>
+              <div class="disc-canvas" aria-label="Bottom view placeholder">
+                <div class="disc-bottom">
+                  <div class="disc-outer"></div>
+                  <div class="disc-inner"></div>
+                  <div class="dim dim-diam">Ø</div>
+                  <div class="dim dim-rim">Rim</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="disc-box">
+              <div class="disc-box-header">
+                <span>Side Cross-Section</span>
+                <span class="muted small" id="discProfileLabel">Dome 6 mm • Edge R 1.6 mm</span>
+              </div>
+              <div class="disc-canvas" aria-label="Side view placeholder">
+                <div class="disc-side">
+                  <svg viewBox="0 0 520 180" width="100%" height="100%" role="img" aria-label="Disc side profile placeholder">
+                    <path id="sideProfilePath"
+                      d="M 40 120
+                         C 120 80, 180 65, 260 65
+                         C 340 65, 400 80, 480 120
+                         C 440 128, 400 135, 260 135
+                         C 120 135, 80 128, 40 120 Z"
+                      fill="none" stroke="currentColor" stroke-width="3" opacity="0.9" />
+                    <path id="sideProfileFill"
+                      d="M 40 120
+                         C 120 80, 180 65, 260 65
+                         C 340 65, 400 80, 480 120
+                         C 440 128, 400 135, 260 135
+                         C 120 135, 80 128, 40 120 Z"
+                      fill="currentColor" opacity="0.06" />
+                    <line x1="40" y1="150" x2="480" y2="150" stroke="currentColor" opacity="0.2" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="flight-numbers">
+            <div class="fn">
+              <div class="fn-label">Speed</div>
+              <div class="fn-val" id="fnSpeed">9</div>
+            </div>
+            <div class="fn">
+              <div class="fn-label">Glide</div>
+              <div class="fn-val" id="fnGlide">5</div>
+            </div>
+            <div class="fn">
+              <div class="fn-label">Turn</div>
+              <div class="fn-val" id="fnTurn">-1</div>
+            </div>
+            <div class="fn">
+              <div class="fn-label">Fade</div>
+              <div class="fn-val" id="fnFade">2</div>
+            </div>
+          </div>
+
+          <p class="muted tiny">Flight numbers are placeholders until backend integration.</p>
+        </section>
+
+        <!-- Flight path -->
+        <section class="card card-wide">
+          <div class="card-header">
+            <h3>Projected Flight Path</h3>
+            <div class="pill">Top-Down</div>
+          </div>
+
+          <div class="chart">
+            <div class="chart-overlay">
+              <div class="chart-legend">
+                <span class="dot"></span>
+                <span class="muted">Trajectory</span>
+                <span class="dot landing"></span>
+                <span class="muted">Landing (X)</span>
+              </div>
+              <div class="chart-meta">
+                <span class="muted">Distance markers: 50 ft</span>
+              </div>
+            </div>
+
+            <div class="chart-canvas" aria-label="Flight path placeholder">
+              <div class="gridlines"></div>
+              <div class="path-line"></div>
+              <div class="landing-x">X</div>
+            </div>
+          </div>
+
+          <div class="speed-sweep">
+            <div class="speed-sweep-head">
+              <h4>Arm Speed Sweep</h4>
+              <span class="muted small" id="sweepLabel">50 mph</span>
+            </div>
+
+            <div class="control-row">
+              <input id="sweepMph" type="range" min="20" max="80" value="50" />
+              <input class="num" id="sweepMphNum" type="number" min="20" max="80" value="50" />
+            </div>
+
+            <p class="hint">In v0.1.0 UI, this slider is visual only. In v0.2+, it will trigger a speed sweep.</p>
+          </div>
+        </section>
+
+        <!-- Metrics -->
+        <section class="card card-wide">
+          <div class="card-header">
+            <h3>Metrics</h3>
+            <div class="pill">Summary</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Distance</div>
+              <div class="metric-val" id="mDistance">— ft</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Time Aloft</div>
+              <div class="metric-val" id="mTime">— s</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Max Height</div>
+              <div class="metric-val" id="mHeight">— ft</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Landing</div>
+              <div class="metric-val" id="mLanding">—</div>
+            </div>
+          </div>
+
+          <div class="compliance">
+            <h4>Compliance</h4>
+            <div class="compliance-box" id="complianceBox">
+              <div class="compliance-row">
+                <span class="badge ok" id="badgePdga">PASS</span>
+                <span class="muted" id="complianceText">PDGA envelope checks will appear here.</span>
+              </div>
+              <ul class="violations" id="violationsList">
+                <!-- populated by JS -->
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="muted tiny">
+      v0.1.0 UI prototype • Dark mode • Local-only • Backend hookup comes next.
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------------
+    // Small UI-only behaviors
+    // -----------------------------
+    const bindRangePair = (rangeId, numId, onChange) => {
+      const r = document.getElementById(rangeId);
+      const n = document.getElementById(numId);
+      const sync = (src) => {
+        const v = src.value;
+        r.value = v;
+        n.value = v;
+        if (onChange) onChange(Number(v));
+      };
+      r.addEventListener('input', () => sync(r));
+      n.addEventListener('input', () => sync(n));
+      // initial
+      sync(r);
+    };
+
+    // PDGA status indicator
+    const pdgaMode = document.getElementById('pdgaMode');
+    const pdgaStatusDot = document.getElementById('pdgaStatusDot');
+    const pdgaStatusText = document.getElementById('pdgaStatusText');
+    const badgePdga = document.getElementById('badgePdga');
+
+    const setPdgaStatus = () => {
+      const on = pdgaMode.checked;
+      pdgaStatusDot.classList.toggle('ok', on);
+      pdgaStatusDot.classList.toggle('warn', !on);
+      pdgaStatusText.textContent = on ? 'PDGA: Enabled' : 'PDGA: Disabled';
+      badgePdga.textContent = on ? 'PASS' : 'N/A';
+      badgePdga.classList.toggle('ok', on);
+      badgePdga.classList.toggle('warn', !on);
+    };
+    pdgaMode.addEventListener('change', setPdgaStatus);
+    setPdgaStatus();
+
+    // Advanced geometry toggle
+    const advancedGeo = document.getElementById('advancedGeo');
+    const advancedBlock = document.getElementById('advancedGeoBlock');
+    const toggleAdvanced = () => {
+      const on = advancedGeo.checked;
+      advancedBlock.classList.toggle('show', on);
+      advancedBlock.setAttribute('aria-hidden', String(!on));
+    };
+    advancedGeo.addEventListener('change', toggleAdvanced);
+    toggleAdvanced();
+
+    // Bead enable -> bead height enable
+    const beadEnabled = document.getElementById('beadEnabled');
+    const beadHeightField = document.getElementById('beadHeightField');
+    const beadHeightMm = document.getElementById('beadHeightMm');
+    const beadHeightMmNum = document.getElementById('beadHeightMmNum');
+
+    const toggleBeadHeight = () => {
+      const on = beadEnabled.checked && advancedGeo.checked;
+      beadHeightField.classList.toggle('show', on);
+      beadHeightField.setAttribute('aria-hidden', String(!on));
+      beadHeightMm.disabled = !on;
+      beadHeightMmNum.disabled = !on;
+    };
+    beadEnabled.addEventListener('change', toggleBeadHeight);
+    advancedGeo.addEventListener('change', toggleBeadHeight);
+    toggleBeadHeight();
+
+    // Wind compass
+    const windFromLabel = document.getElementById('windFromLabel');
+    const windSpeedLabel = document.getElementById('windSpeedLabel');
+    const compassArrow = document.getElementById('compassArrow');
+
+    const updateCompass = () => {
+      const deg = Number(document.getElementById('windFromDeg').value || 0);
+      const mph = Number(document.getElementById('windMph').value || 0);
+      windFromLabel.textContent = `${deg.toFixed(0)}°`;
+      windSpeedLabel.textContent = `${mph.toFixed(1).replace('.0','')} mph`;
+
+      // Arrow points to "from" direction on the compass face
+      // Visual rotation: 0° at top (North). Our CSS arrow base points up, so rotate by deg.
+      compassArrow.style.setProperty('--wind-deg', `${deg}deg`);
+    };
+
+    bindRangePair('windFromDeg', 'windFromDegNum', updateCompass);
+    bindRangePair('windMph', 'windMphNum', updateCompass);
+
+    // Disc labels
+    const discDimsLabel = document.getElementById('discDimsLabel');
+    const discProfileLabel = document.getElementById('discProfileLabel');
+    const updateDiscLabels = () => {
+      const dia = Number(document.getElementById('diameterMm').value);
+      const rim = Number(document.getElementById('rimWidthMm').value);
+      const dome = Number(document.getElementById('domeHeightMm').value);
+      const edgeR = Number(document.getElementById('edgeRadiusMm').value);
+      discDimsLabel.textContent = `Ø ${dia} mm • Rim ${rim} mm`;
+      discProfileLabel.textContent = `Dome ${dome} mm • Edge R ${edgeR} mm`;
+    };
+
+    bindRangePair('diameterMm', 'diameterMmNum', updateDiscLabels);
+    bindRangePair('rimWidthMm', 'rimWidthMmNum', updateDiscLabels);
+    bindRangePair('rimDepthMm', 'rimDepthMmNum', updateDiscLabels);
+    bindRangePair('domeHeightMm', 'domeHeightMmNum', updateDiscLabels);
+    bindRangePair('edgeRadiusMm', 'edgeRadiusMmNum', updateDiscLabels);
+
+    bindRangePair('plateThkMm', 'plateThkMmNum', () => {});
+    bindRangePair('beadHeightMm', 'beadHeightMmNum', () => {});
+    bindRangePair('weightG', 'weightGNum', () => {});
+    bindRangePair('releaseMph', 'releaseMphNum', () => {});
+    bindRangePair('spinRpm', 'spinRpmNum', () => {});
+    bindRangePair('releaseHtFt', 'releaseHtFtNum', () => {});
+    bindRangePair('hyzerDeg', 'hyzerDegNum', () => {});
+    bindRangePair('noseDeg', 'noseDegNum', () => {});
+
+    // Speed sweep slider (visual only)
+    const sweepLabel = document.getElementById('sweepLabel');
+    const updateSweep = (v) => { sweepLabel.textContent = `${v.toFixed(0)} mph`; };
+    bindRangePair('sweepMph', 'sweepMphNum', updateSweep);
+
+    // Reset button (UI-only)
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      // Soft reset by reloading defaults in-place (simple approach for prototype)
+      location.reload();
+    });
+
+    // Analyze button placeholder
+    document.getElementById('analyzeBtn').addEventListener('click', () => {
+      // Placeholder UX until backend exists
+      const dist = 310 + Math.random() * 40;
+      const time = 3.2 + Math.random() * 0.6;
+      const height = 18 + Math.random() * 6;
+      document.getElementById('mDistance').textContent = `${dist.toFixed(0)} ft`;
+      document.getElementById('mTime').textContent = `${time.toFixed(2)} s`;
+      document.getElementById('mHeight').textContent = `${height.toFixed(1)} ft`;
+      document.getElementById('mLanding').textContent = `X = ${dist.toFixed(0)} ft, Y = ${(Math.random()*40-20).toFixed(0)} ft`;
+    });
+
+    updateDiscLabels();
+    updateCompass();
+  </script>
+</body>
+</html>
